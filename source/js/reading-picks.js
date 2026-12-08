@@ -9,7 +9,6 @@
     var backdrop = document.querySelector('[data-picks-backdrop]');
     var filterButtons = Array.prototype.slice.call(dock.querySelectorAll('[data-picks-filter]'));
     var items = Array.prototype.slice.call(dock.querySelectorAll('[data-pick-type]'));
-    var totalEl = dock.querySelector('[data-picks-total]');
     var emptyEl = dock.querySelector('[data-picks-empty]');
 
     if (!trigger || !panel) return;
@@ -84,9 +83,6 @@
         if (matched) visibleCount += 1;
       });
 
-      if (totalEl) {
-        totalEl.textContent = visibleCount + ' 篇';
-      }
       if (emptyEl) {
         emptyEl.hidden = visibleCount > 0;
       }

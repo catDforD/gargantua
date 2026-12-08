@@ -119,7 +119,6 @@ function renderWidget(picks) {
     '<header class="picks-panel__header">',
     '<div class="picks-panel__heading">',
     `<h2 class="picks-panel__title" id="reading-picks-title">${escapeHtml(picks.title)}</h2>`,
-    `<span class="picks-panel__total" data-picks-total>${picks.items.length} 篇</span>`,
     '</div>',
     '<button class="picks-panel__close" type="button" data-picks-close aria-label="收起推荐阅读">',
     ICON_CLOSE,
