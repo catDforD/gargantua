@@ -1,0 +1,22 @@
+# 首页右下角「精选阅读」悬浮窗数据。
+# 由 scripts/reading-picks.js 读取并仅注入首页，增删条目后重新构建即可生效。
+# 字段说明：
+#   title: 标题
+#   url:   文章或视频链接（http / https）
+#   type:  article（文章）或 video（视频），也可直接填「文章」「视频」
+#   note:  一句话推荐语
+title: 推荐阅读
+button_label: 精选阅读
+items:
+  - title: This algorithm changed how I think about compression
+    url: https://www.youtube.com/watch?v=qbsb9DpdZ6s
+    type: video
+    note: 3Blue1Brown 讲述压缩即智能的系列视频，从不同的视角理解智能。
+  - title: 我不得不把才华埋葬在昨天
+    url: https://mp.weixin.qq.com/s/zk0KxuLzhmMJ4LPYW_OHMA
+    type: article
+    note: intlsy 的随笔，如何直面 AI 浪潮下个体才华与时代变迁的思考。
+  - title: 后 AI 时代最重要的问题
+    url: https://mp.weixin.qq.com/s/Cx4glqRTxpIbUv6MiAA-9w
+    type: article
+    note: 当 AI 在生产端大规模取代人类劳动后，社会该如何重新看待人的价值、财富与尊严分配。
