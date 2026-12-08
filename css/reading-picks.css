@@ -354,12 +354,6 @@ html[data-user-color-scheme="dark"] .picks-dock:not(.is-over-banner) {
   line-height: 1.25;
 }
 
-.picks-panel__total {
-  color: var(--picks-muted);
-  font-size: 0.74rem;
-  white-space: nowrap;
-}
-
 .picks-panel__close {
   display: inline-flex;
   align-items: center;
