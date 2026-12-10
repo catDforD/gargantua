@@ -1,0 +1,47 @@
+# 首页分时段壁纸与导航栏日月时间胶囊配置。
+# 由 scripts/home-banner.js 读取并仅注入首页，修改后重新构建即可生效。
+# 字段说明：
+#   id:         时段标识（morning / noon / afternoon / sunset / night）
+#   start:      开始时间（24 小时制 HH:MM，含）
+#   end:        结束时间（24 小时制 HH:MM，不含；若 end <= start 表示跨午夜）
+#   image:      壁纸路径（相对站点根目录或绝对 URL）
+#   icon:       天象图标类型（sunrise / sun / afternoon / sunset / moon）
+#   mask_alpha: 黑色遮罩透明度（0 - 1）
+#   top_scrim:  顶部导航栏区域渐暗强度（0 - 1，亮云天空背景可适当调高）
+#   position:   可选背景定位，默认 center center
+slots:
+  - id: morning
+    start: "05:00"
+    end: "10:00"
+    image: /img/bg/winter.webp
+    icon: sunrise
+    mask_alpha: 0.28
+    top_scrim: 0.22
+  - id: noon
+    start: "10:00"
+    end: "14:00"
+    image: /img/bg/sky.webp
+    icon: sun
+    mask_alpha: 0.32
+    top_scrim: 0.36
+  - id: afternoon
+    start: "14:00"
+    end: "17:00"
+    image: /img/bg/gugugaga.webp
+    icon: afternoon
+    mask_alpha: 0.34
+    top_scrim: 0.24
+  - id: sunset
+    start: "17:00"
+    end: "19:30"
+    image: /img/bg/sunset.webp
+    icon: sunset
+    mask_alpha: 0.30
+    top_scrim: 0.24
+  - id: night
+    start: "19:30"
+    end: "05:00"
+    image: /img/bg/sea.webp
+    icon: moon
+    mask_alpha: 0.30
+    top_scrim: 0.16
