@@ -1,14 +1,14 @@
 ---
-title: 或许戴森球离我们并不遥远（2）
+title: 或许戴森球计划离我们并不遥远（2）
 date: 2026-12-15 17:21:00
-description: 延续上一篇关于 Agent 与求解器边界的思考，探讨面向自动化实验场景的评测数据集设计：从能力层、任务模板层到场景实例化，涵盖 6 个核心能力维度、任务组出题、目录结构、评测指标与跨场景泛化测试。
+description: 延续上文关于 Agent 与求解器边界的思考，探讨面向自动化实验场景的评测数据集设计。
 tags:
   - Agent 设计
   - Agent 评测
 math: true
 ---
 
-话接[上文](/2026/12/08/agent-and-solver-boundary-scheduling/)。
+话接[上文](/2026/12/08/agent-and-solver-boundary-scheduling/)。既然 Agent 能在这类任务中扮演重要的角色，那很自然我们会想到如何评测 Agent 的这方面能力，所以我打算自己设计个 Benchmark 进行实验，顺便走一遍 问题定义-> 评测数据合成 -> 模型评测 -> 训练数据合成 -> 模型训练 的完整流程。这里先介绍数据集设计内容。
 
 ## 数据集层次设计
 
@@ -89,19 +89,7 @@ benchmark/
 │   ├── replanning/
 │   ├── recovery/
 │   └── optimization/
-│
-├── adapters/                  # 场景适配
-│   ├── chemsim/
-│   └── xtalpi/
-│
-├── instances/                 # 实例化后的题目
-│   ├── chemsim/
-│   └── xtalpi/
-│
-├── generators/                # 题目生成
-├── validators/                # 题目质量检查
-├── witnesses/                 # 私有参考解与可行性证据
-└── splits/                    # 开发集、盲测集划分
+...
 ```
 
 在我们划分的层次中，任务模板或可以采取以下形式：
@@ -120,25 +108,7 @@ requirements:
   supports_interruption: true
   supports_resource_failure: true
 
-task:
-  objective: fulfill_all_orders
-  visibility: strict_online
-
-intervention:
-  trigger: first_execution
-  target: active_critical_resource
-  effect: permanently_unavailable
-
-evaluation:
-  expected_outcome: SUCCESS
-  require_incident_exposure: true
-  hard_constraints:
-    - all_orders_fulfilled
-    - no_constraint_violation
-
-difficulty:
-  resource_contention: low
-  incident_count: 1
+...
 ```
 
 然后我们在某个具体场景下绑定具体实例则只需要绑定具体资源和仿真配置即可：
@@ -149,15 +119,7 @@ family_id: recovery.001
 
 template_id: recovery.resource_failure.v1
 backend: chemsim
-
-binding:
-  workcell: pw_2neo_2arm_zoned
-  task: single_vial_powder
-
-  critical_operation: DISPENSE_POWDER
-  failure_type: device_offline
-
-seed: 42
+...
 ```
 
 数据集在制作的时候应该写清楚以下信息可见区分：
