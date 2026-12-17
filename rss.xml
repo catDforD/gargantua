@@ -6,9 +6,34 @@
     <link>https://catdfd.com/</link>
     <description>记录技术、研究与一些还没来得及整理成熟的想法。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Tue, 15 Dec 2026 09:44:11 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 10:13:16 GMT</lastBuildDate>
     <atom:link href="https://catdfd.com/rss.xml" rel="self" type="application/rss+xml"/>
     <generator>Hexo</generator>
+    <item>
+      <title>Name That LLM</title>
+      <link>https://catdfd.com/2026/12/17/name-that-llm/</link>
+      <guid isPermaLink="true">https://catdfd.com/2026/12/17/name-that-llm/</guid>
+      <pubDate>Thu, 17 Dec 2026 18:06:00 GMT</pubDate>
+      <category>LLM</category>
+      <category>Kaggle</category>
+      <description><![CDATA[Kaggle Name That LLM，这次先给我银牌银牌给我银牌，金牌下次再聊。]]></description>
+      <content:encoded><![CDATA[<p>这段时间订阅了 google pro ，恰好发现有附带的 colab 积分可以用，这部分算力我想着不用也是浪费了，所以就考虑找找 kaggle 比赛刷一刷，顺便拉上了我朋友一起。</p>
+<h2 id="Name-The-LLM">Name The LLM</h2><p>一般我们在使用大模型的时候经常会用中转站来用一些我们手里没有的模型，黑心中转站会很容易标 A 卖 B 。一般要辨别这种模型，可以通过模型指纹、 token 速度等等方式大概估算这个模型是不是货不对板。我们这次参加的比赛 Name The LLM 也是这类任务，我们需要进行 18 分类的 LLM 作者归属识别。但这不会有实时模型 API 给你访问，官方仅提供 2,699 篇短文，覆盖 18 个模型，150 个独立的提示词，而线上隐藏测试集则有 4000 篇。我们就必须根据模型生成的内容来分辨这篇内容属于哪个模型。</p>
+<p>补充一些说明，比赛评测的指标是 18 类 <abbr title="平衡准确率：先分别算出每个类别的召回率（该类真实样本中被猜对的比例），再对 18 个召回率取算术平均；即使测试集各类别样本数量不均，每个模型仍占同等权重，不能靠偏袒多数类刷分">Balanced Accuracy（宏平均召回率）</abbr>，每个模型的权重相等。提交测试的 Notebook 必须关闭联网，在 9 小时内使用 kaggle 的双 T4 完成全量推理并输出。</p>
+<p>从 12 月 10 日我们提交了第一版，通过纯 CPU 跑了个基线分数 0.360 。然后一周内不断迭代和借助公共讨论的思路，我们在 12 月 16 日提交的版本冲到了 0.711 。接下来我就梳理一下目前迭代的思路，同时为后面拼一个更好的方案做点准备。</p>
+<p><img src="https://catdfd.com/img/doc/name-that-llm-banner.webp" alt="Name That LLM"></p>
+<h2 id="V0：CPU-基线">V0：CPU 基线</h2><p>现在 kaggle 已经配套 <abbr title="Command-Line Interface，Kaggle 官方命令行工具，可在终端直接下载数据、推送 Notebook 和提交结果">kaggle cli</abbr> ，colab 也有相应的 cli 操作。对于目前 Agent 发展来说非常友好，不论是提交代码还是开算力都非常方便。因为是初版，我们最主要的目标是将 kaggle 赛事的提交流程泡通即可，后面依照这个流程能够较为规范的不断迭代。</p>
+<p>官方提供的 2699 条数据有比较明显的排版指纹，例如：</p>
+<ul>
+<li>破折号：Gemini 全系几乎从不用全角破折号 — ，GLM 则疯狂用破折号，Claude 家族模型也很神奇，这里不多赘述。</li>
+<li>引号：Claude 和 GLM 全系 100% 用直引号 “ ‘，而 GPT-5.6 和 GPT-6 极其偏爱 Unicode 弯引号 “ ’。</li>
+</ul>
+<p>一般来说常规的 <abbr title="Natural Language Processing，自然语言处理，常规预处理通常会转小写、去标点、统一符号">NLP</abbr> 清晰就不太合适了，因为这会将这些特征给洗掉。我们的基线方案做的比较简单，使用<abbr title="按连续字符片段（包含空格和标点）计算词频-逆文档频率，能自动捕获标点与空白组合等细微排版习惯">字符级 TF-IDF</abbr> + 保留标点的<abbr title="以单词为单位计算词频-逆文档频率（TF-IDF），用来捕捉各模型爱用的高频词、短语和固定搭配">词级 TF-IDF</abbr> + 46 个手工统计的排版特征，按照 <abbr title="向量各维平方和再开根号得到的长度；对齐尺度可防止几十维数值特征的能量盖过几十万维稀疏 TF-IDF 特征">L2 范数</abbr>对齐尺度后，将其喂给<abbr title="Logistic Regression，经典线性分类器，直接优化多分类交叉熵损失，输出概率平滑可靠">逻辑回归</abbr>、<abbr title="线性支持向量机分类器，通过最大化分类边界间隔来区分难分样本，非常适合高维稀疏文本">LinearSVC</abbr> 和 <abbr title="RidgeClassifier（岭回归分类器），带 L2 正则化的线性模型，在高维稀疏特征上训练极快且抗过拟合">Ridge</abbr> 三个线性模型做<abbr title="Soft Voting，把多个模型输出的 18 类概率向量按权重加权平均后再取最大类，比只看最终标签的硬投票更稳健">软投票</abbr>。</p>
+<p>在测试方面，为了防止模型背题，我们本身只有官方给的训练集，而且训练集还是按照题目进行划分。所以我们自己划分训练集验证集的时候不能将同一题目拆开。我们就可以按照 <abbr title="官方训练集中每道题目的唯一编号，同一 prompt_id 下包含不同模型对同一问题的回答">prompt_id</abbr> 做 <abbr title="分组交叉验证：按题目把数据分成 5 份，轮流用 4 份训练、1 份验证，确保同一题目的文章绝不同时出现在训练集和验证集，避免主题泄漏">5 折 GroupKFold</abbr> ，同一题目不会同时出现在训练集和验证集上。本地测试跑出得分 0.380 ，旋即提交 kaggle 线上测试跑了 5 分钟，最终初步基线得分 0.360。</p>
+<p>虽然这版只是用于跑通比赛提交流程的，但是也暴露了一些问题，靠这些字符级别的特征能分清七成的厂商，但是同家族内的模型会完全混在一起，gemini-3.7&#x2F;3.8 互错 91 次、glm-5.3&#x2F;flash 互错 69 次、gpt-5.6 三兄弟互错 61 次。仅靠数标点就只能到这一步了，下一版本的预期应该需要上深度学习来读懂模型生成内容的句法和文风了。</p>
+<p>待更新 …</p>
+]]></content:encoded>
+    </item>
     <item>
       <title>或许戴森球计划离我们并不遥远（2）</title>
       <link>https://catdfd.com/2026/12/15/agent-lab-benchmark-design/</link>
