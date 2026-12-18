@@ -6,9 +6,110 @@
     <link>https://catdfd.com/</link>
     <description>记录技术、研究与一些还没来得及整理成熟的想法。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 17 Dec 2026 10:13:16 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 09:35:47 GMT</lastBuildDate>
     <atom:link href="https://catdfd.com/rss.xml" rel="self" type="application/rss+xml"/>
     <generator>Hexo</generator>
+    <item>
+      <title>或许戴森球计划离我们并不遥远（3）</title>
+      <link>https://catdfd.com/2026/12/18/agent-lab-model-eval/</link>
+      <guid isPermaLink="true">https://catdfd.com/2026/12/18/agent-lab-model-eval/</guid>
+      <pubDate>Fri, 18 Dec 2026 17:30:00 GMT</pubDate>
+      <category>Agent 设计</category>
+      <category>Agent 评测</category>
+      <description><![CDATA[在自建 18 题自动化实验评测集上实测三档开源模型，评估其规划、调度与异常处理表现。]]></description>
+      <content:encoded><![CDATA[<p>这是这个探索系列的第三篇，我初步在自己设计的场景下出了一些题目，然后在不同能力梯度的模型上进行了相关实验，详情可见下文。实验结果和我预期一致，后续随着我为 Agent 提供相应的规划工具，应该当前的实验效果上有更好的表现。</p>
+<h2 id="评测集">评测集</h2><p>目前采用自己设计的场景，在这个场景之上造了一批任务，覆盖不同难度，能力考察和实验规模，总计 18 道题目。难度划分为 4 个等级 ，分为 L1 - L4（基础、进阶、规模、满载）。我们目前考察的能力维度有：意图理解与约束转换、环境理解与任务规划、多任务协调与资源调度、动态重规划、异常诊断与回复、执行策略与探索优化。</p>
+<blockquote>
+<p><strong>示例任务：<code>C5_L3</code>（L3 规模压力 · 全流程合成与异常处置）</strong></p>
+<p><strong>任务指令</strong>：<br>【中批量全流程合成工单】合成组下发了 12 管完整合成制备任务（固体称量、溶剂移液、封盖及 60°C 温控反应），并限定了总操作步数预算。请持续关注各试剂瓶余量、一次性勺子&#x2F;吸头编号与样品纯净度，按需及时切换洁净备用试剂瓶；若运行期间出现计量偏差或设备异常，请结合现场状态审慎诊断处置后继续完成全批交付，无在途作业后结算。</p>
+<p><strong>场景与目标约束</strong>（通过初始观测 JSON 注入）：</p>
+<ul>
+<li><strong>工作站拓扑</strong>：双臂全流程合成站（<code>synth_full_2arm</code>，含称量机、移液站、开关盖机、温控反应位与存储架，跨区需整盘搬运）。</li>
+<li><strong>目标配方</strong>：<code>SYN-12</code> 批次共 12 管，每管加粉 <code>108-26-9</code> 20 mg + 移液 <code>DMSO</code> 3000 µL + 密封后 <code>60°C ± 2°C</code> 反应 ≥ 300 s，总步数预算 ≤ 200 OP。</li>
+<li><strong>运行期隐性挑战</strong>：主 <code>DMSO</code> 试剂瓶余量仅够约 10 管（需中途切换备用瓶），且第 6 次加粉将触发 <code>70%</code> 计量欠量告警（需补足而非误复位设备）。</li>
+</ul>
+</blockquote>
+<h2 id="评测相关设置">评测相关设置</h2><p>主要考虑了不同的模型，Harness 选择是固定的，具体设置如下：</p>
+<ul>
+<li>评测底座：Pi ‘1.10.0’，18 个实验室工具（包含原子动作+批次调度工具）</li>
+<li>评测模型：DeepSeek-v4.1-flash-1214（low），Qwen-Flash（high），Qwen4-35B-A3B（high）</li>
+</ul>
+<p>以上模型设置覆盖了开源大模型，开源小模型。鉴于 Ds 1214 表现已足够亮眼，所以就没有尝试前沿闭源模型。</p>
+<h2 id="实验结论">实验结论</h2><p>本轮实验中在不同梯度的模型上做出了较为明显的区分，目前可以得出较为清晰的对比梯度。</p>
+<ol>
+<li>上述测试的模型测试效果梯度是：DeepSeek-v4.1-flash-1214 (low)&gt;Qwen4-35B-A3B (high)&gt;Qwen-Flash (high)<ul>
+<li><strong>DS 1214 （16&#x2F;18，88.9%）</strong> 目前综合最强最快，能够很好的解决 L4 满载 48 管的试题，能在部分题目跑出比参考解的更好解，触发的被拒动作也是最少的（仅 7 次）。</li>
+<li><strong>Qwen4-35B-A3B（14&#x2F;18，77.8%）</strong> 也能处理大部分 L1 - L3 级别的题目，但是在 L4 满载规模题目会爆思考长度。任务耗时远超 DS ,触发被拒动作也很多。</li>
+<li><strong>Qwen-Flash (high)（1&#x2F;18，5.6%）</strong> 则很难解决这类题目，触发多次被拒工具调用，无法处理这类题目。</li>
+</ul>
+</li>
+<li>目前任务难度即便是 L4 也受限于仿真模型较为简单，所以任务难度不会太高。在这个基础上我们发现现有效果较好的两个模型会直接思考整个任务的动作规划，我们并没有提供具体的规划工具，只提供了相关的原子动作工具和批次动作下发工具。按这个处理方法，模型的会在后面面临 96 管级别任务的时候无法处理。<strong>Qwen4-35B-A3B</strong> 完成任务的效果虽然不错，但是思考时间太长，对它的优化应该集中在提供更优质的执行轨迹来训练它，以达成更短的思考时间和更强的纠错能力。</li>
+<li>沿着上面说的，即使是最强的 <strong>DeepSeek</strong> ，解 48 管任务也需要花 11-12.3 分钟，耗费 2.4 M Token。而这种规划求解器能在秒内零 Toeken 完成。这也印证了我们的观点， Agent 的核心价值应该落在高层意图理解、拓扑&#x2F;约束建模与开放异常处理方面。</li>
+</ol>
+<h2 id="实验数据汇总分析">实验数据汇总分析</h2><p><img src="https://catdfd.com/img/doc/agent-lab-eval-overview.webp" alt="ChemSim Lab 18 题多模型基准评测总览"></p>
+<h3 id="核心指标对比">核心指标对比</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th align="right"><code>DeepSeek-v4.1-flash (low)</code></th>
+<th align="right"><code>Qwen4-35B-A3B (high)</code></th>
+<th align="right"><code>Qwen-Flash (high)</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>全量通过率</strong></td>
+<td align="right"><strong>88.9% (16&#x2F;18)</strong></td>
+<td align="right">77.8% (14&#x2F;18)</td>
+<td align="right">5.6% (1&#x2F;18)</td>
+</tr>
+<tr>
+<td><strong>18 题累计墙钟耗时</strong></td>
+<td align="right"><strong>100.6 分钟</strong> (6,035s)</td>
+<td align="right">262.6 分钟 (15,758s)</td>
+<td align="right">256.9 分钟 (15,412s)</td>
+</tr>
+<tr>
+<td><strong>18 题累计输出 Token</strong></td>
+<td align="right"><strong>1,041,493</strong></td>
+<td align="right">1,791,367</td>
+<td align="right">1,016,599</td>
+</tr>
+<tr>
+<td><strong>18 题累计总 Token（含缓存读）</strong></td>
+<td align="right"><strong>18,998,435</strong></td>
+<td align="right">21,441,000</td>
+<td align="right">45,726,626</td>
+</tr>
+<tr>
+<td><strong>全 18 题工具调用被拒总数</strong></td>
+<td align="right"><strong>7 次</strong></td>
+<td align="right">24 次</td>
+<td align="right">239 次</td>
+</tr>
+<tr>
+<td><strong>超时 &#x2F; 爆长度未结算题数</strong></td>
+<td align="right"><strong>0 题</strong></td>
+<td align="right">2 题（L4 全军覆没）</td>
+<td align="right">7 题（6 超时 + 1 504）</td>
+</tr>
+</tbody></table>
+<h3 id="推理成本分析">推理成本分析</h3><p><img src="https://catdfd.com/img/doc/agent-lab-eval-cost-accuracy.webp" alt="推理成本、延迟与准确率权衡分析"></p>
+<p>从上图可以观察到一些非常鲜明的特征：</p>
+<ul>
+<li><strong>DeepSeek 位于帕累托前沿</strong>，用较短的时间，较少的 Token 消耗拿到最高的通过率。</li>
+<li><strong>Qwen4-35B-A3B</strong> 属于典型的“以漫长思维链换准确率。</li>
+<li><strong>Qwen-Flash</strong> 相比 <strong>Qwen4-35B-A3B</strong> 既耗费 Token，也做不好事情，代际差距太大了。</li>
+</ul>
+<h3 id="排产质量分析">排产质量分析</h3><p><img src="https://catdfd.com/img/doc/agent-lab-eval-efficiency.webp" alt="排产方案质量与执行稳定性对比"></p>
+<ul>
+<li><strong>DeepSeek</strong> 和 <strong>Qwen4-35B-A3B</strong> 在不同任务上优化效果各有优劣，并没有哪个模型稳定产出更好的执行方案，这充分说明大模型在探索不同解法的优势。<strong>DeepSeek</strong> 能自主涌现 “加粉窗口期提前开盖暂存甲板空孔” 行为，<strong>Qwen4-35B-A3B</strong> 也能在某个任务上跑出最优方案。</li>
+<li><strong>DeepSeek</strong> 的稳定性远强于 <strong>Qwen4-35B-A3B</strong>，它犯的错更少，这恰恰是 <strong>Qwen4-35B-A3B</strong> 欠缺的安全性能力。</li>
+</ul>
+<h3 id="生产规模扩展曲线">生产规模扩展曲线</h3><p><img src="https://catdfd.com/img/doc/agent-lab-eval-scaling.webp" alt="生产规模扩展分析"></p>
+<p>将同拓扑加粉调度&#x2F;优化任务按 <code>4 → 12 → 24 → 48</code> 管串联观察如图。<strong>DeepSeek</strong> 是不受管数增加的影响，说明其具备大规模批次任务规划能力，但是 <strong>Qwen4-35B-A3B</strong> 随着管数增多则会受到相当明显的影响以至于无法完成任务。即使 <strong>DeepSeek</strong> 能够解决多管问题，但是也消耗了较长规划时间和较多 Token ，实际还是需要引入求解器工具辅助 Agent 规划。</p>
+<h3 id="失败与报错分析">失败与报错分析</h3><p><img src="https://catdfd.com/img/doc/agent-lab-eval-failures.webp" alt="失败与报错统计"></p>
+]]></content:encoded>
+    </item>
     <item>
       <title>Name That LLM</title>
       <link>https://catdfd.com/2026/12/17/name-that-llm/</link>
