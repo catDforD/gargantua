@@ -7,18 +7,53 @@
   <link href="https://catdfd.com/atom.xml" rel="self" type="application/atom+xml"/>
   <link href="https://catdfd.com/" rel="alternate" type="text/html"/>
   <icon>https://catdfd.com/img/fluid.png</icon>
-  <updated>2026-12-22T07:12:21.892Z</updated>
+  <updated>2026-12-23T12:12:33.884Z</updated>
   <author>
     <name>Gargantua</name>
     <uri>https://catdfd.com/</uri>
   </author>
   <generator>Hexo</generator>
   <entry>
+    <title>如何构建更好的 Benchmark？</title>
+    <id>https://catdfd.com/2026/12/23/how-to-build-a-better-benchmark/</id>
+    <link href="https://catdfd.com/2026/12/23/how-to-build-a-better-benchmark/" rel="alternate" type="text/html"/>
+    <published>2026-12-23T20:06:00.000Z</published>
+    <updated>2026-12-23T12:12:33.884Z</updated>
+    <author>
+      <name>Gargantua</name>
+    </author>
+    <category term="Agent 评测"/>
+    <category term="Benchmark"/>
+    <summary type="text">我其实在过去的一年中本身是一直想做 Agent 构建的，在年初的相关工作中，我参与了不少 Agent 开源项目以期能积累些 Agent 经验。但大模型仅仅半年的进展就将我原来觉得还可以作为就业的方向击碎，Agent 开发类工作在可预见的未来里是绝对的死地，完完全全在大模型射程之内。 机缘巧合，我这一年中做的横向项目逐渐将我导向了评测类工作。从自己的小论文做 …</summary>
+    <content type="html"><![CDATA[<p>我其实在过去的一年中本身是一直想做 Agent 构建的，在年初的相关工作中，我参与了不少 Agent 开源项目以期能积累些 Agent 经验。但大模型仅仅半年的进展就将我原来觉得还可以作为就业的方向击碎，Agent 开发类工作在可预见的未来里是绝对的死地，完完全全在大模型射程之内。</p>
+<p>机缘巧合，我这一年中做的横向项目逐渐将我导向了评测类工作。从自己的小论文做 LLM API 中转站的安全评测数据集，到参与某个化学 Agent 的安全评测数据集构建，到 Agent 驱动自主实验项目的数据集构建，再到高质量化学生物实验场景数据集构建。我逐渐在做 Benchmark 这类工作上积累了不少内容。但是做到现在，我开始想回答这样几个问题：我做数据集的过程是否足够成熟，还有哪些流程可以优化？当 AI 初步步入 RSI ，“提出好问题+构建评测与数据集” 这件事是否还有足够的价值？</p>
+<h2 id="Benchmark-构建趋势">Benchmark 构建趋势</h2><p>在并不遥远的 2023-2024 年早期，做一个 Benchmark 其实比较朴素简单，收集成百上千道单轮问答或选择题，将提示词喂给模型，用简单的字符串匹配或者一个 LLM 来判断一下对错拉张表跑得分就行。</p>
+<p>而在 2026 年，这套堪称朴素的构建方法已经无法推动 LLM 进步了。比较经典的静态题库（MMLU、GSM8K、HumanEval）一旦公开，很快会被现有的模型预训练或后训练纳入道训练语料中，分数直接打满，这类 Benchmark 便无法正确区分模型强弱。随着 Agent 广泛进到各行各业中，处理的任务愈发复杂，它需要调用工具、读写文件、处理报错、在多轮交互中对行为进行纠偏，静态的单轮评测无法暴露模型在长程漂移、工具误用等缺陷。同时，这类构建方法产出的 Benchmark 评测信号粗糙、噪声严重、算法团队没法根据评测信号改进模型。</p>
+<p>Anthropic 在 2026 年初发布的长文 <em>Demystifying Evals for AI Agents</em> 中概括了 Benchmark 构建方式的变化：评测的对象从单轮 Prompt + Data + LLM + Response &#x3D;&#x3D; 18，演变为包含工具集、沙箱环境、任务约束、多轮执行循环和状态变更的动态交互系统。</p>
+<p><img src="https://catdfd.com/img/doc/benchmark-eval-architecture.webp" alt="单轮评测与 Agent 动态环境评测的架构对比（来源：Anthropic, Demystifying Evals for AI Agents, 2026）"></p>
+<p>如图所示是单轮静态评测 vs Agent 环境评测。现代的 Benchmark 评估的核心已经变成了 Agent 在受控环境中经过多步工具调用和状态更新以后，最终世界状态通过系统性测试。这意味着，做一个标准的 Benchmark 需要建立一套可复现，度量和抗作弊的实验系统。</p>
+<h2 id="成熟-Benchmark-构建方法">成熟 Benchmark 构建方法</h2><p>对比早期随便攒攒写几百条 Case，工业级标准的 Benchmark 应该如何构建哪？ Anthropic 给出了一个清晰的演进路线图如下。</p>
+<p><img src="https://catdfd.com/img/doc/benchmark-eval-roadmap.webp" alt="构建高质量评测体系的工程路线图（来源：Anthropic, Demystifying Evals for AI Agents, 2026）"></p>
+<p>标准的 Benchmark 构建应该是一个贯穿研发全周期的基础设施。综合 OpenAI，Anthropic 与 METR 等团队的工程实践，一个成熟标准的 Benchmark 构建流程可以拆七个阶段。</p>
+<h3 id="评测目标及拆解">评测目标及拆解</h3><p>做一个好的 Benchmark 最重要的是想清楚<strong>我们到底要测什么能力、服务于什么决策</strong>。</p>
+<ol>
+<li><p><strong>明确评测定位</strong><br> <strong>Capability Eval（能力爬坡集）</strong>：用于指明研究上限与优化方向。初始阶段头部模型的通过率应该刻意控制在 20% -50% 左右。确保有足够的爬坡空间。<br> <strong>Regression Eval（回归护栏集）</strong>：用于上线前的质量门禁。目标通过率应该接近 95% - 100%，确保每次 prompt 修改、工具升级或者模型切换不会引入已知能力的倒退。<br> 当 Capability Eval 中的某类题被模型稳定攻克，它其实就应该毕业了，沉淀进 Regression Eval 同时在 Capability Eval 侧补充更新的难题。</p>
+</li>
+<li><p><strong>用客观的标尺定义难度梯度</strong><br>传统 Benchmark 常由数据标注员主观打标“简单&#x2F;中等&#x2F;困难”，但不同人之间的体感差异极大。独立评估机构 METR 在 2025 的里程碑研究 <em>Measuring AI Ability to Complete Long Software Tasks</em> 中，确立了业界极具影响力的 Time Horizo <strong>（任务时长视野）</strong> 标尺。这种衡量尺度使用 <strong>“人类领域专家完成该任务所需的基准耗时”</strong> 作为统一的难度单位，再拟合模型到达 50% 成功率时对应的人类任务时长。<br>下图是 METR 用“人类专家耗时”统一刻度 169 项跨领域任务（软件工程、网络安全、通用推理、ML 研究），清晰刻画出前沿模型 50% 成功率对应的时间视野每约 7 个月（207 天）翻倍的指数规律（R² &#x3D; 0.97）。</p>
+</li>
+</ol>
+<p><img src="https://catdfd.com/img/doc/benchmark-metr-time-horizon.webp" alt="METR 50% 任务完成时间视野随模型发布时间的指数增长趋势（来源：Kwa et al., METR, arXiv:2503.14499）">  </p>
+<ol start="3">
+<li><strong>建立正交的能力矩阵</strong><br>这部分其实可以考虑按<strong>任务场景 × 难度&#x2F;耗时阶梯 × 核心失败模式</strong>（如多步规划、工具容错、边界条件、信息不足时的主动澄清、安全拒绝）画出二维&#x2F;三维桶（Buckets），规定每个桶的样本配比。样本来源应优先从真实生产失败日志、真实专家工作流中脱敏采样，保证高分确实对应真实业务收益。</li>
+</ol>
+]]></content>
+  </entry>
+  <entry>
     <title>或许戴森球计划离我们并不遥远（4）</title>
     <id>https://catdfd.com/2026/12/22/agent-lab-solver-eval/</id>
     <link href="https://catdfd.com/2026/12/22/agent-lab-solver-eval/" rel="alternate" type="text/html"/>
     <published>2026-12-22T15:08:00.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
@@ -357,7 +392,7 @@
     <id>https://catdfd.com/2026/12/18/agent-lab-model-eval/</id>
     <link href="https://catdfd.com/2026/12/18/agent-lab-model-eval/" rel="alternate" type="text/html"/>
     <published>2026-12-18T17:30:00.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
@@ -462,7 +497,7 @@
     <id>https://catdfd.com/2026/12/17/name-that-llm/</id>
     <link href="https://catdfd.com/2026/12/17/name-that-llm/" rel="alternate" type="text/html"/>
     <published>2026-12-17T18:06:00.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
@@ -491,7 +526,7 @@
     <id>https://catdfd.com/2026/12/15/agent-lab-benchmark-design/</id>
     <link href="https://catdfd.com/2026/12/15/agent-lab-benchmark-design/" rel="alternate" type="text/html"/>
     <published>2026-12-15T17:21:00.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
@@ -713,7 +748,7 @@
     <id>https://catdfd.com/2026/12/08/agent-and-solver-boundary-scheduling/</id>
     <link href="https://catdfd.com/2026/12/08/agent-and-solver-boundary-scheduling/" rel="alternate" type="text/html"/>
     <published>2026-12-08T17:00:00.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
@@ -860,7 +895,7 @@
     <id>https://catdfd.com/2026/11/26/compression-is-intelligence-arithmetic-coding/</id>
     <link href="https://catdfd.com/2026/11/26/compression-is-intelligence-arithmetic-coding/" rel="alternate" type="text/html"/>
     <published>2026-11-26T11:15:00.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
@@ -960,7 +995,7 @@
     <id>https://catdfd.com/2026/10/19/Deepseek-4-1-flash-1017-实测记录/</id>
     <link href="https://catdfd.com/2026/10/19/Deepseek-4-1-flash-1017-实测记录/" rel="alternate" type="text/html"/>
     <published>2026-10-19T12:19:34.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
@@ -1005,7 +1040,7 @@
     <id>https://catdfd.com/2026/10/12/the-last-imo-problem-ai-could-not-solve/</id>
     <link href="https://catdfd.com/2026/10/12/the-last-imo-problem-ai-could-not-solve/" rel="alternate" type="text/html"/>
     <published>2026-10-12T19:30:22.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
@@ -1078,7 +1113,7 @@
     <id>https://catdfd.com/2026/06/25/inspect-ai-chemsec-eval-practice/</id>
     <link href="https://catdfd.com/2026/06/25/inspect-ai-chemsec-eval-practice/" rel="alternate" type="text/html"/>
     <published>2026-06-25T17:16:52.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
@@ -1261,7 +1296,7 @@
     <id>https://catdfd.com/2026/04/12/inspect-ai/</id>
     <link href="https://catdfd.com/2026/04/12/inspect-ai/" rel="alternate" type="text/html"/>
     <published>2026-04-12T20:15:58.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
@@ -1307,7 +1342,7 @@
     <id>https://catdfd.com/2026/04/08/Harness-design-for-long-running-application-development/</id>
     <link href="https://catdfd.com/2026/04/08/Harness-design-for-long-running-application-development/" rel="alternate" type="text/html"/>
     <published>2026-04-08T14:39:58.000Z</published>
-    <updated>2026-12-22T07:12:21.892Z</updated>
+    <updated>2026-12-23T12:12:33.884Z</updated>
     <author>
       <name>Gargantua</name>
     </author>
