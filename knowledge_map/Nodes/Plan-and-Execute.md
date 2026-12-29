@@ -1,5 +1,6 @@
 ---
 id: "node:Plan-and-Execute"
+shortName: "Plan & Execute"
 type: method
 domain: agent
 aliases:
