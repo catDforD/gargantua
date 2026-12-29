@@ -572,6 +572,7 @@ body:has(.moments-layout) #banner .banner-text {
 .moment-lightbox.is-open {
   opacity: 1;
   visibility: visible;
+  transition-property: opacity;
 }
 
 .moment-lightbox__image {
@@ -585,10 +586,10 @@ body:has(.moments-layout) #banner .banner-text {
   object-fit: contain;
 }
 
-.moment-lightbox__close {
+.moment-lightbox__close,
+.moment-lightbox__nav {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -598,13 +599,58 @@ body:has(.moments-layout) #banner .banner-text {
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.28);
   color: #fff;
-  font-size: 1.8rem;
-  line-height: 1;
   cursor: pointer;
 }
 
+.moment-lightbox__close {
+  top: 1rem;
+  right: 1rem;
+}
+
+.moment-lightbox__close::before,
+.moment-lightbox__close::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 1rem;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.moment-lightbox__close::after {
+  transform: rotate(-45deg);
+}
+
+.moment-lightbox__nav {
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.moment-lightbox__nav[hidden] {
+  display: none;
+}
+
+.moment-lightbox__nav--prev { left: max(1rem, calc(50% - 700px - 4rem)); }
+.moment-lightbox__nav--next { right: max(1rem, calc(50% - 700px - 4rem)); }
+
+.moment-lightbox__nav::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: translateX(-2px) rotate(45deg);
+}
+
+.moment-lightbox__nav--prev::before {
+  transform: translateX(2px) rotate(-135deg);
+}
+
 .moment-lightbox__close:hover,
-.moment-lightbox__close:focus-visible {
+.moment-lightbox__close:focus-visible,
+.moment-lightbox__nav:hover,
+.moment-lightbox__nav:focus-visible {
   border-color: rgba(255, 255, 255, 0.8);
   background: rgba(0, 0, 0, 0.55);
 }

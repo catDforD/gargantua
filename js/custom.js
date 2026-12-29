@@ -86,22 +86,41 @@ document.addEventListener('DOMContentLoaded', function() {
   lightbox.setAttribute('aria-label', '图片预览');
   lightbox.setAttribute('aria-hidden', 'true');
   lightbox.innerHTML = [
-    '<button class="moment-lightbox__close" type="button" aria-label="关闭图片预览">×</button>',
-    '<img class="moment-lightbox__image" alt="">'
+    '<button class="moment-lightbox__close" type="button" aria-label="关闭图片预览"></button>',
+    '<button class="moment-lightbox__nav moment-lightbox__nav--prev" type="button" aria-label="上一张"></button>',
+    '<img class="moment-lightbox__image" alt="">',
+    '<button class="moment-lightbox__nav moment-lightbox__nav--next" type="button" aria-label="下一张"></button>'
   ].join('');
   document.body.appendChild(lightbox);
 
   var lightboxImage = lightbox.querySelector('.moment-lightbox__image');
+  var prevButton = lightbox.querySelector('.moment-lightbox__nav--prev');
+  var nextButton = lightbox.querySelector('.moment-lightbox__nav--next');
+  var lightboxImages = [];
+  var currentIndex = 0;
+  var returnFocus = null;
+
+  var showLightboxImage = function(index) {
+    currentIndex = (index + lightboxImages.length) % lightboxImages.length;
+    var image = lightboxImages[currentIndex];
+    lightboxImage.src = image.dataset.fullSrc || image.currentSrc || image.src;
+    lightboxImage.alt = image.alt || '动态图片';
+  };
+
   var closeLightbox = function() {
     lightbox.classList.remove('is-open');
+    if (returnFocus) returnFocus.focus({ preventScroll: true });
     lightbox.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('moment-lightbox-open');
     lightboxImage.removeAttribute('src');
   };
 
   var openLightbox = function(image) {
-    lightboxImage.src = image.dataset.fullSrc || image.currentSrc || image.src;
-    lightboxImage.alt = image.alt || '动态图片';
+    lightboxImages = Array.from(image.closest('.moment-card__images').querySelectorAll('img'));
+    returnFocus = image;
+    prevButton.hidden = lightboxImages.length < 2;
+    nextButton.hidden = lightboxImages.length < 2;
+    showLightboxImage(lightboxImages.indexOf(image));
     lightbox.classList.add('is-open');
     lightbox.setAttribute('aria-hidden', 'false');
     document.body.classList.add('moment-lightbox-open');
@@ -124,13 +143,23 @@ document.addEventListener('DOMContentLoaded', function() {
   lightbox.addEventListener('click', function(event) {
     if (event.target === lightbox || event.target.closest('.moment-lightbox__close')) {
       closeLightbox();
+    } else if (event.target === prevButton) {
+      showLightboxImage(currentIndex - 1);
+    } else if (event.target === nextButton) {
+      showLightboxImage(currentIndex + 1);
     }
   });
 
   document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape' && lightbox.classList.contains('is-open')) {
+    if (!lightbox.classList.contains('is-open')) return;
+    if (event.key === 'Escape') {
       closeLightbox();
+      return;
     }
+    if (lightboxImages.length < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showLightboxImage(currentIndex + (event.key === 'ArrowLeft' ? -1 : 1));
   });
 
   fetch('/moments/data.json')
