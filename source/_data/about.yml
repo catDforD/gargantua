@@ -1,0 +1,99 @@
+# 关于页 (/about/) 数据文件
+# 修改后运行 `npm run build` 即可生效。
+#
+# 板块顺序由 sections 控制；任意板块为空时自动隐藏。
+# 后续需要展示论文时，取消底部 publications 注释并在 sections 中加入 publications。
+
+about:
+  sections:
+    - projects
+    - awards
+    - experience
+    # - publications
+
+  # 顶部可选配置（保留匿名）
+  profile: {}
+    # bio: []
+    # cv_url: "" # 可选，填写简历 PDF 路径或链接后会自动显示
+
+  # 一、项目经历
+  # - featured: true → 带封面的作品集卡片（双列展示，建议 2 或 4 个）
+  # - image: ""      → 填 /img/about/xxx.webp（建议 16:10 横图）；留空时展示素雅封面占位
+  # - url: ""        → 填入 GitHub / Demo / 站内博文地址后，点击整张卡片跳转
+  projects:
+    - title: "[代表项目占位 01]"
+      featured: true
+      category: "类别占位 A"
+      period: "202X — 至今"
+      cover_title: "Project 01"
+      image: ""
+      url: ""
+      summary: "[项目简介占位：用一两句话说明要解决的问题。]"
+
+    - title: "[代表项目占位 02]"
+      featured: true
+      category: "类别占位 B"
+      period: "202X"
+      cover_title: "Project 02"
+      image: ""
+      url: ""
+      summary: "[项目简介占位：说明你在该项目中的切入点与主要贡献。]"
+
+    - title: "[其余项目 / 开源贡献占位 03]"
+      featured: false
+      category: "开源贡献"
+      period: "202X"
+      url: ""
+      summary: "[简短占位描述：适合放中小型工程、开源 PR 或实验作品。]"
+
+    - title: "[其余项目 / 开源贡献占位 04]"
+      featured: false
+      category: "类别占位 A"
+      period: "202X"
+      url: ""
+      summary: "[简短占位描述：后续替换为真实项目，或按需增删。]"
+
+  # 二、获奖与荣誉（每条单行：年份 · 奖项名 · 可选右侧简注）
+  awards_visible_limit: 8
+  awards:
+    - year: "202X"
+      title: "[奖项名称占位 01]"
+      note: "国家级"
+
+    - year: "202X"
+      title: "[奖项名称占位 02]"
+      note: "省部级"
+
+    - year: "202X"
+      title: "[奖项名称占位 03]"
+      note: "校级"
+
+  # 三、教育与经历（每条单行：时间 · 匿名机构/阶段 · 可选右侧角色）
+  experience:
+    - period: "202X.XX — 至今"
+      org: "[匿名机构 / 阶段占位 01]"
+      role: "[角色占位]"
+      current: true
+
+    - period: "202X.XX — 202X.XX"
+      org: "[匿名教育阶段占位 02]"
+      role: "[专业方向占位]"
+
+  # 四、论文与研究（已内置渲染与 BibTeX 复制；启用时取消注释并加入顶部 sections）
+  # publications:
+  #   - title: "[论文标题占位]"
+  #     venue: "Venue 202X"
+  #     status: "Preprint"
+  #     highlight: ""
+  #     authors: ["Gargantua*", "Co-author A"]
+  #     self_names: ["Gargantua", "Gargantua*"]
+  #     tldr: "[一句话概括论文核心问题与贡献]"
+  #     links:
+  #       - { label: "arXiv", url: "https://arxiv.org/abs/xxxx.xxxxx" }
+  #       - { label: "Code", url: "https://github.com/..." }
+  #     bibtex: |
+  #       @article{placeholder2026,
+  #         title={Paper Title},
+  #         author={Gargantua and Co-author A},
+  #         year={2026}
+  #       }

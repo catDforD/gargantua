@@ -2,6 +2,7 @@ hexo.extend.filter.register('after_render:html', function(html, data) {
   if (!data.page) return html;
 
   const assets = [];
+  if (data.page.about_page) assets.push('about');
   if (data.page.recommendations_page) assets.push('recommendations');
   if (data.page.leetcode_page) assets.push('leetcode');
   if (!assets.length) return html;
