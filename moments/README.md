@@ -38,7 +38,10 @@ images:
 为动态图片生成列表缩略图（需要 Python 和 Pillow），再提交生成的 WebP；点击图片时仍会加载原图：
 
 ```bash
-python tools/generate-moment-thumbnails.py source/img/moments/your-image.webp
+python3 tools/generate-moment-thumbnails.py source/img/moments/your-image.webp
+python3 tools/generate-responsive-images.py
 ```
 
-未生成缩略图的图片会自动回退到原图。
+第二步为手机网格生成小图，并更新 `source/_data/image-sizes.yml`。小图、普通缩略图和尺寸表都需要提交。未生成缩略图的图片会自动回退到原图。
+
+动态页在构建时直接输出卡片，并保留 `/moments/data.json` 和 `/moments/atom.xml`。照片接近可视区域时加载，点开大图时先显示预览，高清图解码完成后再替换。

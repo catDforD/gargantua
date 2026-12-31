@@ -40,7 +40,7 @@ npm run server   # 本地预览：http://localhost:4000
 | `knowledge_lab/` | 知识点实验工程，按图谱 `domain` 分类，只留本地（已在 `.gitignore` 中忽略），约定见 [`knowledge_lab/TEMPLATES.md`](knowledge_lab/TEMPLATES.md) |
 | `source/works/` | 作品页面与静态产物，按 `_config.yml` 的 `skip_render` 原样发布 |
 | `source/img/` | 站点图片（`bg` / `doc` / `head` / `moments` / `photo` / `recommendations`） |
-| `source/css/`、`source/js/` | 自定义样式与脚本，在 `_config.fluid.yml` 的 `custom_css` / `custom_js` 中注册 |
+| `source/css/`、`source/js/` | 全站资源在 `_config.fluid.yml` 中注册，页面专属资源由 `scripts/page-assets.js` 等插件按需加载 |
 | `scripts/` | Hexo 插件脚本，只放 `.js`，构建时自动加载 |
 | `tools/` | 辅助脚本：知识图谱构建、图片优化、推荐素材处理 |
 | `rsync_scripts/` | 相册同步脚本 |
@@ -99,6 +99,8 @@ pnpm --dir apps/knowledge-map run typecheck
 - 进仓库的图片尽量用 WebP：照片 `quality≈80`，截图 `≈82`，动图保留帧时长；转换前先比较体积，若同画质下 WebP 没有更小（常见于已压过的 JPEG）就保留原格式。
 - 原图只留在本地：`.gitignore` 忽略各目录的原图，`_config.yml` 的 `exclude` 保证本地构建也不产出原图，站点只发布 `.webp`。
 - banner 原图可以用 `python3 tools/optimize_bg_images.py` 批量转换。
+- 更新壁纸、文章配图或动态缩略图后，运行 `python3 tools/generate-responsive-images.py`（需要 Pillow）。检查并提交 `source/img/bg/{medium,square}/`、`source/img/moment-thumbs/small/` 中的 WebP 和 `source/_data/image-sizes.yml`。现有站点构建直接使用这些文件，无须安装 Python。
+- 首页按时段选择壁纸。手机方形页头使用居中裁剪版，较扁的页头和平板使用等比例缩放版。缺少适配图时自动使用已有壁纸。
 
 ## 相册
 

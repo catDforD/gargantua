@@ -10,6 +10,11 @@ body:has(#knowledge-graph-root) .header-inner {
   min-height: 154px;
 }
 
+/* Reserve the graph and its controls before React mounts. */
+#knowledge-graph-root:empty {
+  min-height: calc(clamp(480px, 68vh, 720px) + 152px);
+}
+
 .kg {
   --paper: #fff;
   --sky: #f7fafc;
@@ -483,6 +488,9 @@ body:has(#knowledge-graph-root) .header-inner {
 @media (max-width: 767px) {
   #board:has(#knowledge-graph-root) {
     padding: .9rem 0;
+  }
+  #knowledge-graph-root:empty {
+    min-height: calc(clamp(380px, 55svh, 540px) + 196px);
   }
   .kg {
     --map-height: clamp(380px, 55svh, 540px);

@@ -1,4 +1,11 @@
 document.addEventListener('DOMContentLoaded', function() {
+  var qqIconLink = document.querySelector('.about-icons a[aria-label^="QQ:"]');
+  if (qqIconLink) {
+    qqIconLink.removeAttribute('href');
+    qqIconLink.removeAttribute('target');
+    qqIconLink.classList.add('icon-static');
+  }
+
   var layout = document.querySelector('.ab-layout');
   if (!layout) return;
 

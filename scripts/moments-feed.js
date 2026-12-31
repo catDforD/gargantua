@@ -66,19 +66,62 @@ function parseMoment(fileName) {
   };
 }
 
-hexo.extend.generator.register('moments-feed', () => {
-  if (!fs.existsSync(momentsDirectory)) {
-    return { path: 'moments/data.json', data: '[]' };
-  }
+const formatter = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric',
+  hour: '2-digit', minute: '2-digit',
+});
 
-  const entries = fs.readdirSync(momentsDirectory)
+function escapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderImage(image, eager, single) {
+  const preview = image.thumbnail || image.src;
+  const small = image.thumbnail.replace('/moment-thumbs/', '/moment-thumbs/small/');
+  const useSmall = !single && small && fs.existsSync(path.join(hexo.source_dir, small.slice(1)));
+  const position = /^[\w.%\s-]+$/.test(image.position) ? ` style="object-position:${image.position}"` : '';
+  const height = /^\d+(\.\d+)?(px|rem)?$/.test(image.height) ? image.height.replace(/(\d)$/, '$1px') : '';
+  const style = height ? ` style="--moment-image-height:${height}"` : '';
+  const size = hexo.locals.get('data')['image-sizes']?.[preview];
+  const dimensions = size ? ` width="${size[0]}" height="${size[1]}"` : '';
+  const attr = eager ? 'src' : 'data-preview';
+  const source = useSmall ? `<source media="(max-width: 767px)" ${attr}set="${escapeHtml(small)}">` : '';
+  return `<figure${style}><picture>${source}<img ${attr}="${escapeHtml(preview)}" decoding="async"${dimensions} alt="${escapeHtml(image.alt)}"${position} data-full-src="${escapeHtml(image.src)}" tabindex="0" role="button" aria-label="点击放大图片"></picture></figure>`;
+}
+
+function renderMoment(entry, index) {
+  const count = entry.images.length;
+  const images = entry.images.map((image, i) => renderImage(image, index === 0 && i < 2, count === 1));
+  return [
+    `<article class="moment-card" id="${escapeHtml(entry.id)}">`,
+    '<header class="moment-card__header">',
+    '<img class="moment-card__avatar" src="/img/head/4862.webp" alt="Gargantua 的头像">',
+    '<div class="moment-card__identity"><strong>Gargantua</strong><div class="moment-card__meta">',
+    `<time datetime="${escapeHtml(entry.date)}">${entry.timestamp ? formatter.format(entry.timestamp) : escapeHtml(entry.date)}</time>`,
+    entry.location ? `<span>· ${escapeHtml(entry.location)}</span>` : '',
+    entry.mood ? `<span class="moment-card__mood">${escapeHtml(entry.mood)}</span>` : '',
+    '</div></div></header>',
+    `<div class="moment-card__body">${entry.html}</div>`,
+    count ? `<div class="moment-card__images" data-count="${count}">${images.join('')}</div>` : '',
+    '</article>',
+  ].join('');
+}
+
+let entries = [];
+hexo.extend.generator.register('moments-feed', () => {
+  const files = fs.existsSync(momentsDirectory) ? fs.readdirSync(momentsDirectory) : [];
+  entries = files
     .filter((fileName) => fileName.endsWith('.md') && fileName !== 'README.md')
     .map(parseMoment)
     .filter(Boolean)
     .sort((left, right) => right.timestamp - left.timestamp);
 
-  return {
-    path: 'moments/data.json',
-    data: JSON.stringify(entries),
-  };
+  return { path: 'moments/data.json', data: JSON.stringify(entries) };
+});
+
+// Render from the same sorted snapshot as the JSON feed, without waiting on a second request.
+hexo.extend.filter.register('after_render:html', function renderFeed(html, data) {
+  if (data.path !== 'moments/index.html') return html;
+  const cards = entries.length ? entries.map(renderMoment).join('') : '<p class="moments-status">还没有动态，写下第一条吧。</p>';
+  return html.replace(/<p class="moments-status">.*?<\/p>/, () => cards);
 });

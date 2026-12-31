@@ -202,10 +202,6 @@ function renderHeadBootstrapScript(schedule) {
     'window.__HOME_BANNER__={slots:slots,matchSlot:matchSlot,initial:active,initialDate:now};' +
     'if(!active)return;' +
     'document.documentElement.setAttribute("data-home-banner-slot",active.id);' +
-    'var link=document.createElement("link");' +
-    'link.rel="preload";link.as="image";link.href=active.image;' +
-    'link.setAttribute("fetchpriority","high");' +
-    'document.head.appendChild(link);' +
     '})();</script>'
   );
 }
@@ -218,7 +214,7 @@ function renderBannerHydrateScript() {
     'var s=api.initial,now=api.initialDate||new Date();' +
     'var banner=document.getElementById("banner");' +
     'if(banner){' +
-    'banner.style.backgroundImage=\'url("\'+s.image.replace(/"/g,\'\\\\"\')+\'")\';' +
+    'banner.style.backgroundImage=\'url("\'+(api.imageFor ? api.imageFor(s) : s.image).replace(/"/g,\'\\\\"\')+\'")\';' +
     'banner.style.backgroundPosition=s.position||"center center";' +
     'var mask=banner.querySelector(".mask");' +
     'if(mask){' +
@@ -268,9 +264,8 @@ hexo.extend.filter.register('after_render:html', function injectHomeBanner(html,
 
   let output = html;
 
-  // Insert early preload bootstrap right after <head> so the active slot image
-  // starts fetching immediately before styles/body finish parsing.
-  output = output.replace(/<head(\s[^>]*)?>/i, (head) => `${head}\n  ${headBootstrap}`);
+  // Set the active slot before preload-home-banner selects a viewport size.
+  output = output.replace(/<meta charset="UTF-8">/i, (head) => `${head}\n  ${headBootstrap}`);
 
   // Add stylesheet and no-JS fallback before </head>.
   output = output.replace('</head>', `${styleTag}\n  ${noscriptStyle}\n</head>`);
