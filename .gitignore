@@ -3,7 +3,7 @@ Thumbs.db
 db.json
 *.log
 node_modules/
-public/
+/public/
 /tmp/
 .deploy*/
 _multiconfig.yml
@@ -15,8 +15,13 @@ photos/
 
 # 知识点实验只留本地，不进仓库；需要单独发布某个实验时用 git add -f。
 knowledge_lab/
-knowledge_map/dist/
-knowledge_map/.tsbuildinfo
+
+# 独立应用的构建缓存、图谱生成代码和 Hexo 发布副本。
+/apps/*/dist/
+/apps/*/.tsbuildinfo
+/apps/knowledge-map/src/data/graph-data.ts
+/apps/knowledge-map/src/routeTree.gen.ts
+/source/graph/assets/
 
 # 图片原图（master）只在本地保留，不提交到仓库；站点引用同目录下的 .webp 版本。
 # 新增图片时请先转成 WebP（画质不变的前提下体积更小），只提交 .webp。
@@ -34,5 +39,4 @@ source/img/recommendations/*.jpeg
 source/img/recommendations/*.png
 source/works/dandandang/assets/images/*.png
 source/works/hailmary/images/stills/*.jpg
-source/graph/assets/pet-running.gif
-knowledge_map/pets/pet-running.gif
+apps/knowledge-map/pets/pet-running.gif

@@ -17,13 +17,13 @@ npm run server   # 本地预览：http://localhost:4000
 
 | 命令 | 说明 |
 | --- | --- |
-| `npm run server` | 启动本地开发服务器 |
+| `npm run server` | 先构建图谱资源，再启动 Hexo 本地预览 |
 | `npm run build` | 构建知识图谱 + 生成站点到 `public/` |
 | `npm run build:knowledge-map` | 只重新构建知识图谱资源 |
 | `npm run clean` | 清理渲染缓存 `db.json` 与 `public/` |
 | `npx hexo new "Post Title"` | 按 `scaffolds/` 模板新建内容 |
 
-`public/`、`db.json` 和图片原图都不提交到仓库。
+根目录的 `public/`、`db.json` 和图片原图都不提交到仓库。
 
 ## 目录结构
 
@@ -34,9 +34,9 @@ npm run server   # 本地预览：http://localhost:4000
 | `source/moments/` | 动态页面，内容由 `scripts/moments-feed.js` 注入 |
 | `source/_data/recommendations.yml` | 推荐页数据，页面壳在 `source/recommendations/` |
 | `source/_data/leetcode.yml` | 刷题记录，页面壳在 `source/leetcode/`，由 `scripts/leetcode.js` 渲染 |
-| `knowledge_map/` | 知识图谱前端源码（Vite + React + d3），节点笔记在 `knowledge_map/Nodes/` |
-| `source/graph/` | 知识图谱页面与构建产物 `source/graph/assets/` |
-| `projects/` | 独立作品工程源码 |
+| `apps/knowledge-map/` | 知识图谱前端源码（Vite + React + d3），节点笔记在 [Nodes/](apps/knowledge-map/Nodes/) |
+| `apps/hailmary/` | Hail Mary 独立作品工程源码 |
+| `source/graph/` | 站点图谱页面入口，`assets/` 由构建自动填充 |
 | `knowledge_lab/` | 知识点实验工程，按图谱 `domain` 分类，只留本地（已在 `.gitignore` 中忽略），约定见 [`knowledge_lab/TEMPLATES.md`](knowledge_lab/TEMPLATES.md) |
 | `source/works/` | 作品页面与静态产物，按 `_config.yml` 的 `skip_render` 原样发布 |
 | `source/img/` | 站点图片（`bg` / `doc` / `head` / `moments` / `photo` / `recommendations`） |
@@ -69,12 +69,16 @@ npm run server   # 本地预览：http://localhost:4000
 
 ### 知识图谱
 
-节点笔记写在 `knowledge_map/Nodes/*.md` 的 YAML front matter 里，`tools/generate-knowledge-map-data.js` 把它们生成 `knowledge_map/src/data/graph-data.ts`，再由 `npm run build:knowledge-map` 构建到 `source/graph/assets/`。调试前端：
+按[节点模板](apps/knowledge-map/TEMPLATES.md)在 `apps/knowledge-map/Nodes/*.md` 维护笔记。修改笔记或图谱源码后，运行 `npm run build:knowledge-map` 更新 Hexo 预览。首次运行 `npm run server` 或 `npm run build` 时也会自动安装图谱依赖并生成资源。
+
+图谱静态资源保存在 `apps/knowledge-map/public/assets/`，与源码一起提交。图谱数据 `src/data/graph-data.ts`、路由表 `src/routeTree.gen.ts`、`dist/` 及站点副本 `source/graph/assets/` 均自动生成，无需手动修改或提交。
 
 算法题用 `domain: algorithm` 归到「算法」分类，主题节点（如 `数组`、`双指针`）当枢纽，题目节点用 `instantiates` 挂上去。
 
 ```bash
-pnpm --dir knowledge_map dev   # http://localhost:3015
+pnpm --dir apps/knowledge-map install --frozen-lockfile  # 单独调试前安装依赖
+pnpm --dir apps/knowledge-map dev                        # http://localhost:3015/graph/
+pnpm --dir apps/knowledge-map run typecheck
 ```
 
 ### 刷题
@@ -84,11 +88,11 @@ pnpm --dir knowledge_map dev   # http://localhost:3015
 - 每题字段：`id`（题号）、`title`、`slug`（英文题名）、`difficulty`（`简单` / `中等` / `困难`）、`tags`、`date`（最近一次提交）、`submissions`（总提交数）、`link`、`note`（一句话心得，可选）；文件顶部的 `deck` / `intro` 是页面标题与导语。
 - 数据改动会被插件自动识别并重新渲染（比对页面里的 `data-lc-data` 指纹），改完直接 `npm run build`，不必先 `hexo clean`。
 - 更新方式：把力扣「我的题目」截图交给 Codex，由 skill `leetcode-journal`（`~/.codex/skills/leetcode-journal/`）补全题号 / 标题 / 难度 / 标签、换算提交日期并跑构建校验。
-- 想在图谱里展开的题目，在 `knowledge_map/Nodes/` 下写一个 `domain: algorithm` 的节点，用 `instantiates: [[数组]]`、`[[双指针]]` 之类挂到算法主题上。
+- 想在图谱里展开的题目，在 `apps/knowledge-map/Nodes/` 下写一个 `domain: algorithm` 的节点，用 `instantiates: [[数组]]`、`[[双指针]]` 之类挂到算法主题上。
 
 ### 作品
 
-独立工程源码放 `projects/`（如 `projects/hailmary/`），构建产物同步到 `source/works/<name>/` 后原样发布，`npm run build` 不会重新编译它们。
+独立前端工程源码放在 `apps/`（如 `apps/hailmary/`）。站点构建会按原路径发布 `source/works/<name>/`，不会重新编译这些作品。更新作品时，仍需将要发布的静态文件同步到对应目录并提交。
 
 ## 图片规范
 

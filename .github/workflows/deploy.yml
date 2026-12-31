@@ -32,9 +32,8 @@ jobs:
 
       - name: Build Hexo
         run: |
-          npm run build:knowledge-map
-          npx hexo clean
-          npx hexo generate
+          npm run clean
+          npm run build
 
       - name: Publish to GitHub Pages
         run: |

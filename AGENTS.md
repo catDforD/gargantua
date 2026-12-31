@@ -3,6 +3,8 @@
 ## 项目结构与模块组织
 本仓库是 `catdfd.com` 的 Hexo 源码。文章写在 `source/_posts/`，页面内容写在 `source/about/` 或 `source/` 下的其他子目录，可复用模板放在 `scaffolds/`。站点全局配置在 [`_config.yml`](_config.yml)，主题覆盖配置在 [`_config.fluid.yml`](_config.fluid.yml)。构建产物输出到 `public/`，不要提交到仓库。
 
+独立前端工程放在 `apps/`。知识图谱节点写在 `apps/knowledge-map/Nodes/`，图谱数据、路由表和 `source/graph/assets/` 由构建生成，不提交。独立作品如 `apps/hailmary/` 的站点发布文件仍需保留在 `source/works/`，Hexo 原样发布这些文件。
+
 脚本目录的分工如下，放错位置会导致构建失败：
 
 - `scripts/`：**Hexo 插件脚本目录**，Hexo 在构建和启动服务时会自动加载其中每个 `.js` 文件。只放 Hexo 插件（如 `moments-feed.js`、`recommendations.js`、`leetcode.js`），不要放非 JavaScript 文件。
@@ -11,7 +13,8 @@
 
 ## 构建、测试与开发命令
 - `npm install`：安装 Hexo 与主题依赖。
-- `npm run server`：启动本地开发服务器。
+- `npm run server`：构建知识图谱并启动本地开发服务器。
+- `npm run build:knowledge-map`：修改节点或图谱源码后单独更新图谱资源。
 - `npx hexo new "Post Title"`：在 `source/_posts/` 下创建新草稿。
 - `npm run clean`：清理缓存与构建产物。
 - `npm run build`：生成静态站点到 `public/`。
