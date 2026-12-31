@@ -13,6 +13,35 @@
   
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+<script>(function prepareBanner({ fallback, variants, height }) {
+  const home = window.__HOME_BANNER__;
+  const medium = matchMedia('(max-width: 1024px)');
+  const square = matchMedia('(max-width: 575px) and (max-aspect-ratio: ' + height + '/100)');
+
+  function select(slot) {
+    const sizes = variants[slot.image];
+    if (!sizes) return slot.image;
+    if (square.matches && sizes.square && slot.position === 'center center') return sizes.square;
+    return medium.matches && sizes.medium || slot.image;
+  }
+
+  const current = () => home ? home.matchSlot(new Date()) : fallback;
+  if (home) home.imageFor = select;
+  const link = document.createElement('link');
+  link.id = 'banner-preload';
+  link.rel = 'preload';
+  link.as = 'image';
+  link.href = select(home ? home.initial : fallback);
+  link.setAttribute('fetchpriority', 'high');
+  document.head.appendChild(link);
+
+  function resize() {
+    const banner = document.getElementById('banner');
+    if (banner) banner.style.backgroundImage = 'url("' + select(current()) + '")';
+  }
+  medium.addEventListener('change', resize);
+  square.addEventListener('change', resize);
+})({"fallback":{"image":"/img/bg/sky.webp","position":"center center"},"variants":{"/img/bg/sky.webp":{"medium":"/img/bg/medium/sky.webp","square":"/img/bg/square/sky.webp"}},"height":"70"});</script>
   <meta http-equiv="x-ua-compatible" content="ie=edge">
   
   <meta name="theme-color" content="#2f4154">
@@ -30,7 +59,7 @@
 <meta property="og:image" content="https://catdfd.com/img/doc/imo-2025-p6-proof.webp">
 <meta property="og:image" content="https://catdfd.com/img/doc/monotone-subsequence.webp">
 <meta property="article:published_time" content="2026-10-12T19:30:22.000Z">
-<meta property="article:modified_time" content="2026-12-31T07:14:06.285Z">
+<meta property="article:modified_time" content="2026-12-31T07:46:55.589Z">
 <meta property="article:author" content="Gargantua">
 <meta property="article:tag" content="学习笔记">
 <meta property="article:tag" content="数学">
@@ -68,9 +97,9 @@
 <link  rel="stylesheet" href="/css/main.css" />
 
 
-  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
   
-    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+    
   
 
 
@@ -98,7 +127,7 @@
   
 <meta name="generator" content="Hexo 8.1.1">  <link rel="alternate" type="application/atom+xml" title="Gargantua&apos;s Blog" href="/atom.xml">
   <link rel="alternate" type="application/rss+xml" title="Gargantua&apos;s Blog (RSS 2.0)" href="/rss.xml">
-</head>
+<noscript><style>#banner{background-image:url("/img/bg/sky.webp")!important}</style></noscript></head>
 
 
 <body>
@@ -424,7 +453,7 @@
   
 
 <div id="banner" class="banner" parallax=true
-     style="background: url('/img/bg/sky.webp') no-repeat center center; background-size: cover;">
+     style="background: #141e28 no-repeat center center; background-size: cover;"><script>document.currentScript.parentElement.style.backgroundImage='url("'+document.getElementById("banner-preload").href+'")';</script>
   <div class="full-bg-img">
     <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
       <div class="banner-text text-center fade-in-up">
@@ -537,7 +566,7 @@
 </blockquote>
 <p>中文：</p>
 <p>在 2025 × 2025 的单位方格网格里，Matilda 要放入若干矩形瓷砖（大小可以不同），要求每块瓷砖的每条边都落在网格线上，并且每个单位格至多被一块瓷砖覆盖。请确定：当每一行、每一列都恰好有一个单位格没被任何瓷砖覆盖时，她最少需要放多少块瓷砖。</p>
-<p><img src="/../img/doc/imo-2025-p6-construction.webp" srcset="/img/loading.gif" lazyload alt="满足条件的一种铺法（网格边长 25 &#x3D; k²，瓷砖边长 k &#x3D; 5，红线为瓷砖边界，黑色小方块为每行每列各一个的空格）。图源：Evan Chen《IMO 2025 Solution Notes》"></p>
+<p><img width="1250" height="1234" style="height:auto;aspect-ratio:1250/1234" decoding="async" src="/../img/doc/imo-2025-p6-construction.webp" srcset="/img/loading.gif" lazyload alt="满足条件的一种铺法（网格边长 25 &#x3D; k²，瓷砖边长 k &#x3D; 5，红线为瓷砖边界，黑色小方块为每行每列各一个的空格）。图源：Evan Chen《IMO 2025 Solution Notes》"></p>
 <p>注意，题目要求的不只是一个数字——你还得证明不可能用更少的瓷砖做到。</p>
 <h2 id="思路"><a href="#思路" class="headerlink" title="思路"></a>思路</h2><p>读一份打磨好的证明，你能确认每一步都对，却很难看出这些步骤是怎么想到的。而 3Blue1Brown 的视频恰好做了一件难得的事：他把思路发现的过程还原了出来。借用视频结尾的一句话——也许证明本身都不是最重要的，真正有价值的，是走向证明的那段旅程。</p>
 <p>下面我就沿着视频的进度，把每一步”为什么会这么想”记录下来。为了方便，网格边长写成 k²（本题 k &#x3D; 45）；为什么用完全平方数，第三步就能自然而然看出来。</p>
@@ -568,14 +597,14 @@
 <p>其中每个 X 至少贡献一条边，路径上的 X 多贡献一条，再扣掉贴外框的边并修正两条路径交点处的重复，最终留下那个 −3。</p>
 <p>那么，要达到我们猜测的 k² + 2k − 3，只差最后一步：</p>
 <p>LIS + LDS ≥ 2k</p>
-<p><img src="/../img/doc/imo-2025-p6-proof.webp" srcset="/img/loading.gif" lazyload alt="两条路径把网格切成四个区域，各区域只点亮朝外的边（图上的 N&#x2F;W&#x2F;S&#x2F;E），绿色折线是一条 LIS 和一条 LDS。图源：Evan Chen《IMO 2025 Solution Notes》"></p>
+<p><img width="1668" height="809" style="height:auto;aspect-ratio:1668/809" decoding="async" src="/../img/doc/imo-2025-p6-proof.webp" srcset="/img/loading.gif" lazyload alt="两条路径把网格切成四个区域，各区域只点亮朝外的边（图上的 N&#x2F;W&#x2F;S&#x2F;E），绿色折线是一条 LIS 和一条 LDS。图源：Evan Chen《IMO 2025 Solution Notes》"></p>
 <h3 id="六、Erdos–Szekeres-收尾"><a href="#六、Erdos–Szekeres-收尾" class="headerlink" title="六、Erdős–Szekeres 收尾"></a>六、Erdős–Szekeres 收尾</h3><p>走到这一步，问题已经脱离了网格和瓷砖的语境，变成了一个关于置换本身的纯组合学命题。而这个命题，恰好有两个经典结论可以直接引用：</p>
 <ul>
 <li><strong>Erdős–Szekeres 定理</strong>：任何长度为 n 的序列，其最长递增子序列长度与最长递减子序列长度的乘积满足 LIS · LDS ≥ n；本题 n &#x3D; k²。</li>
 <li><strong>均值不等式</strong>（AM–GM）：(LIS + LDS) &#x2F; 2 ≥ √(LIS · LDS)。</li>
 </ul>
 <p>两者联手：LIS + LDS ≥ 2√(k²) &#x3D; 2k。下界与构造完美吻合——答案就是 <strong>k² + 2k − 3</strong> 块，k &#x3D; 45 时即 <strong>2112</strong> 块。</p>
-<p><img src="/../img/doc/monotone-subsequence.webp" srcset="/img/loading.gif" lazyload alt="把置换画成散点，问题就变成了问「最长单调子序列有多长」，粉线是一条长单调子序列。图源：David Eppstein（公有领域）"></p>
+<p><img width="1253" height="1253" style="height:auto;aspect-ratio:1253/1253" decoding="async" src="/../img/doc/monotone-subsequence.webp" srcset="/img/loading.gif" lazyload alt="把置换画成散点，问题就变成了问「最长单调子序列有多长」，粉线是一条长单调子序列。图源：David Eppstein（公有领域）"></p>
 <hr>
 <p>回过头来看，整个证明的骨架只有三段：先利用对称性构造出一个候选方案，猜出答案；再用”每条边都必须有人负责”的思想建立下界；最后把下界问题归结为置换的最长单调子序列——一个 Erdős 和 Szekeres 在七十年前就已经解决的问题。</p>
 <p>Erdős–Szekeres 定理的证明细节和分区计数的严格推导，有缘再补充。</p>
@@ -953,9 +982,9 @@
 </script>
 
 
-  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+  
 
-  <script>Fluid.plugins.codeWidget();</script>
+  
 
 
   
@@ -1008,13 +1037,13 @@
 
   <script  src="/js/local-search.js" ></script>
 
-  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+  <script type="text/plain" data-statistics-src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
 
 
 
   
-<script src="/js/custom.js"></script>
+<script defer src="/js/custom.js"></script>
 
 
 

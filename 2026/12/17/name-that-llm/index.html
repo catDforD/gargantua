@@ -13,6 +13,35 @@
   
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+<script>(function prepareBanner({ fallback, variants, height }) {
+  const home = window.__HOME_BANNER__;
+  const medium = matchMedia('(max-width: 1024px)');
+  const square = matchMedia('(max-width: 575px) and (max-aspect-ratio: ' + height + '/100)');
+
+  function select(slot) {
+    const sizes = variants[slot.image];
+    if (!sizes) return slot.image;
+    if (square.matches && sizes.square && slot.position === 'center center') return sizes.square;
+    return medium.matches && sizes.medium || slot.image;
+  }
+
+  const current = () => home ? home.matchSlot(new Date()) : fallback;
+  if (home) home.imageFor = select;
+  const link = document.createElement('link');
+  link.id = 'banner-preload';
+  link.rel = 'preload';
+  link.as = 'image';
+  link.href = select(home ? home.initial : fallback);
+  link.setAttribute('fetchpriority', 'high');
+  document.head.appendChild(link);
+
+  function resize() {
+    const banner = document.getElementById('banner');
+    if (banner) banner.style.backgroundImage = 'url("' + select(current()) + '")';
+  }
+  medium.addEventListener('change', resize);
+  square.addEventListener('change', resize);
+})({"fallback":{"image":"/img/bg/sky.webp","position":"center center"},"variants":{"/img/bg/sky.webp":{"medium":"/img/bg/medium/sky.webp","square":"/img/bg/square/sky.webp"}},"height":"70"});</script>
   <meta http-equiv="x-ua-compatible" content="ie=edge">
   
   <meta name="theme-color" content="#2f4154">
@@ -28,7 +57,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://catdfd.com/img/doc/name-that-llm-banner.webp">
 <meta property="article:published_time" content="2026-12-17T18:06:00.000Z">
-<meta property="article:modified_time" content="2026-12-31T07:14:06.285Z">
+<meta property="article:modified_time" content="2026-12-31T07:46:55.588Z">
 <meta property="article:author" content="Gargantua">
 <meta property="article:tag" content="Kaggle">
 <meta property="article:tag" content="LLM">
@@ -66,9 +95,9 @@
 <link  rel="stylesheet" href="/css/main.css" />
 
 
-  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
   
-    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+    
   
 
 
@@ -96,7 +125,7 @@
   
 <meta name="generator" content="Hexo 8.1.1">  <link rel="alternate" type="application/atom+xml" title="Gargantua&apos;s Blog" href="/atom.xml">
   <link rel="alternate" type="application/rss+xml" title="Gargantua&apos;s Blog (RSS 2.0)" href="/rss.xml">
-</head>
+<noscript><style>#banner{background-image:url("/img/bg/sky.webp")!important}</style></noscript></head>
 
 
 <body>
@@ -422,7 +451,7 @@
   
 
 <div id="banner" class="banner" parallax=true
-     style="background: url('/img/bg/sky.webp') no-repeat center center; background-size: cover;">
+     style="background: #141e28 no-repeat center center; background-size: cover;"><script>document.currentScript.parentElement.style.backgroundImage='url("'+document.getElementById("banner-preload").href+'")';</script>
   <div class="full-bg-img">
     <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
       <div class="banner-text text-center fade-in-up">
@@ -527,7 +556,7 @@
 <h2 id="Name-The-LLM"><a href="#Name-The-LLM" class="headerlink" title="Name The LLM"></a>Name The LLM</h2><p>一般我们在使用大模型的时候经常会用中转站来用一些我们手里没有的模型，黑心中转站会很容易标 A 卖 B 。一般要辨别这种模型，可以通过模型指纹、 token 速度等等方式大概估算这个模型是不是货不对板。我们这次参加的比赛 Name The LLM 也是这类任务，我们需要进行 18 分类的 LLM 作者归属识别。但这不会有实时模型 API 给你访问，官方仅提供 2,699 篇短文，覆盖 18 个模型，150 个独立的提示词，而线上隐藏测试集则有 4000 篇。我们就必须根据模型生成的内容来分辨这篇内容属于哪个模型。</p>
 <p>补充一些说明，比赛评测的指标是 18 类 <abbr title="平衡准确率：先分别算出每个类别的召回率（该类真实样本中被猜对的比例），再对 18 个召回率取算术平均；即使测试集各类别样本数量不均，每个模型仍占同等权重，不能靠偏袒多数类刷分">Balanced Accuracy（宏平均召回率）</abbr>，每个模型的权重相等。提交测试的 Notebook 必须关闭联网，在 9 小时内使用 kaggle 的双 T4 完成全量推理并输出。</p>
 <p>从 12 月 10 日我们提交了第一版，通过纯 CPU 跑了个基线分数 0.360 。然后一周内不断迭代和借助公共讨论的思路，我们在 12 月 16 日提交的版本冲到了 0.711 。接下来我就梳理一下目前迭代的思路，同时为后面拼一个更好的方案做点准备。</p>
-<p><img src="/../img/doc/name-that-llm-banner.webp" srcset="/img/loading.gif" lazyload alt="Name That LLM"></p>
+<p><img width="1295" height="260" style="height:auto;aspect-ratio:1295/260" decoding="async" src="/../img/doc/name-that-llm-banner.webp" srcset="/img/loading.gif" lazyload alt="Name That LLM"></p>
 <h2 id="V0：CPU-基线"><a href="#V0：CPU-基线" class="headerlink" title="V0：CPU 基线"></a>V0：CPU 基线</h2><p>现在 kaggle 已经配套 <abbr title="Command-Line Interface，Kaggle 官方命令行工具，可在终端直接下载数据、推送 Notebook 和提交结果">kaggle cli</abbr> ，colab 也有相应的 cli 操作。对于目前 Agent 发展来说非常友好，不论是提交代码还是开算力都非常方便。因为是初版，我们最主要的目标是将 kaggle 赛事的提交流程泡通即可，后面依照这个流程能够较为规范的不断迭代。</p>
 <p>官方提供的 2699 条数据有比较明显的排版指纹，例如：</p>
 <ul>
@@ -907,9 +936,9 @@
 </script>
 
 
-  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+  
 
-  <script>Fluid.plugins.codeWidget();</script>
+  
 
 
   
@@ -962,13 +991,13 @@
 
   <script  src="/js/local-search.js" ></script>
 
-  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+  <script type="text/plain" data-statistics-src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
 
 
 
   
-<script src="/js/custom.js"></script>
+<script defer src="/js/custom.js"></script>
 
 
 

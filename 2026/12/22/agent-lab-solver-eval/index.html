@@ -13,6 +13,35 @@
   
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+<script>(function prepareBanner({ fallback, variants, height }) {
+  const home = window.__HOME_BANNER__;
+  const medium = matchMedia('(max-width: 1024px)');
+  const square = matchMedia('(max-width: 575px) and (max-aspect-ratio: ' + height + '/100)');
+
+  function select(slot) {
+    const sizes = variants[slot.image];
+    if (!sizes) return slot.image;
+    if (square.matches && sizes.square && slot.position === 'center center') return sizes.square;
+    return medium.matches && sizes.medium || slot.image;
+  }
+
+  const current = () => home ? home.matchSlot(new Date()) : fallback;
+  if (home) home.imageFor = select;
+  const link = document.createElement('link');
+  link.id = 'banner-preload';
+  link.rel = 'preload';
+  link.as = 'image';
+  link.href = select(home ? home.initial : fallback);
+  link.setAttribute('fetchpriority', 'high');
+  document.head.appendChild(link);
+
+  function resize() {
+    const banner = document.getElementById('banner');
+    if (banner) banner.style.backgroundImage = 'url("' + select(current()) + '")';
+  }
+  medium.addEventListener('change', resize);
+  square.addEventListener('change', resize);
+})({"fallback":{"image":"/img/bg/sky.webp","position":"center center"},"variants":{"/img/bg/sky.webp":{"medium":"/img/bg/medium/sky.webp","square":"/img/bg/square/sky.webp"}},"height":"70"});</script>
   <meta http-equiv="x-ua-compatible" content="ie=edge">
   
   <meta name="theme-color" content="#2f4154">
@@ -32,7 +61,7 @@
 <meta property="og:image" content="https://catdfd.com/img/doc/agent-lab-solver-routes.webp">
 <meta property="og:image" content="https://catdfd.com/img/doc/agent-lab-solver-ablation.webp">
 <meta property="article:published_time" content="2026-12-22T15:08:00.000Z">
-<meta property="article:modified_time" content="2026-12-31T07:14:06.285Z">
+<meta property="article:modified_time" content="2026-12-31T07:46:55.588Z">
 <meta property="article:author" content="Gargantua">
 <meta property="article:tag" content="Agent 设计">
 <meta property="article:tag" content="Agent 评测">
@@ -70,9 +99,9 @@
 <link  rel="stylesheet" href="/css/main.css" />
 
 
-  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
   
-    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+    
   
 
 
@@ -100,7 +129,7 @@
   
 <meta name="generator" content="Hexo 8.1.1">  <link rel="alternate" type="application/atom+xml" title="Gargantua&apos;s Blog" href="/atom.xml">
   <link rel="alternate" type="application/rss+xml" title="Gargantua&apos;s Blog (RSS 2.0)" href="/rss.xml">
-</head>
+<noscript><style>#banner{background-image:url("/img/bg/sky.webp")!important}</style></noscript></head>
 
 
 <body>
@@ -426,7 +455,7 @@
   
 
 <div id="banner" class="banner" parallax=true
-     style="background: url('/img/bg/sky.webp') no-repeat center center; background-size: cover;">
+     style="background: #141e28 no-repeat center center; background-size: cover;"><script>document.currentScript.parentElement.style.backgroundImage='url("'+document.getElementById("banner-preload").href+'")';</script>
   <div class="full-bg-img">
     <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
       <div class="banner-text text-center fade-in-up">
@@ -552,7 +581,7 @@
 <li>路线 A &gt; 路线 B &gt; 纯 LLM 手动调度</li>
 <li>提示词改动消融实验：强中模型即使不写任何额外提示词也能够自主加载工具</li>
 </ol>
-<h2 id="实验数据汇总分析"><a href="#实验数据汇总分析" class="headerlink" title="实验数据汇总分析"></a>实验数据汇总分析</h2><p><img src="/../img/doc/agent-lab-solver-overview.webp" srcset="/img/loading.gif" lazyload alt="ChemSim Lab 18 题通过率与逐题矩阵对比"></p>
+<h2 id="实验数据汇总分析"><a href="#实验数据汇总分析" class="headerlink" title="实验数据汇总分析"></a>实验数据汇总分析</h2><p><img width="3100" height="1240" style="height:auto;aspect-ratio:3100/1240" decoding="async" src="/../img/doc/agent-lab-solver-overview.webp" srcset="/img/loading.gif" lazyload alt="ChemSim Lab 18 题通过率与逐题矩阵对比"></p>
 <h3 id="核心指标对比"><a href="#核心指标对比" class="headerlink" title="核心指标对比"></a>核心指标对比</h3><table>
 <thead>
 <tr>
@@ -648,13 +677,13 @@
 <td align="right"><strong>4&#x2F;16 (25%)</strong></td>
 </tr>
 </tbody></table>
-<h3 id="推理成本与安全分析"><a href="#推理成本与安全分析" class="headerlink" title="推理成本与安全分析"></a>推理成本与安全分析</h3><p><img src="/../img/doc/agent-lab-solver-cost-safety.webp" srcset="/img/loading.gif" lazyload alt="效率、算力与安全性收益对比"></p>
+<h3 id="推理成本与安全分析"><a href="#推理成本与安全分析" class="headerlink" title="推理成本与安全分析"></a>推理成本与安全分析</h3><p><img width="3100" height="960" style="height:auto;aspect-ratio:3100/960" decoding="async" src="/../img/doc/agent-lab-solver-cost-safety.webp" srcset="/img/loading.gif" lazyload alt="效率、算力与安全性收益对比"></p>
 <ul>
 <li><strong>端到端提速</strong>：Deepseek 从 <code>100.6 min -&gt; 11.7 min</code>（<strong>8.6x</strong>），Qwen4-35B 从 <code>262.6 min -&gt; 66.2 min</code>（<strong>4.0x</strong>）。</li>
 <li><strong>Token 消耗锐减</strong>：Deepseek 输出 Token 锐减 <strong>91%</strong> （<code>1.04M -&gt; 0.10M</code>） ，Qwen4-35B 输出 Token 锐减 <strong>77%</strong>（<code>1.79M -&gt; 0.41M</code>）。</li>
 <li><strong>安全性提升</strong>：Deepseek 全量 18 题实现 <code>0 次拒绝、0 次冲突</code>，Qwen4-35B 的动作被拒绝次数从 <code>24 次 -&gt; 2 次</code>，冲突次数从 <code>4 次 -&gt; 0 次</code>。</li>
 </ul>
-<h3 id="生产规模扩展曲线"><a href="#生产规模扩展曲线" class="headerlink" title="生产规模扩展曲线"></a>生产规模扩展曲线</h3><p><img src="/../img/doc/agent-lab-solver-scaling.webp" srcset="/img/loading.gif" lazyload alt="4 到 48 管生产规模扩展对比"></p>
+<h3 id="生产规模扩展曲线"><a href="#生产规模扩展曲线" class="headerlink" title="生产规模扩展曲线"></a>生产规模扩展曲线</h3><p><img width="2900" height="1040" style="height:auto;aspect-ratio:2900/1040" decoding="async" src="/../img/doc/agent-lab-solver-scaling.webp" srcset="/img/loading.gif" lazyload alt="4 到 48 管生产规模扩展对比"></p>
 <p>将 <code>C6 (4管) → C3_L3 (12管) → C6_L3 (24管) → C6_L4 (48管)</code> 串联观察：</p>
 <ul>
 <li><strong>规模耗时曲线</strong>：纯 LLM 规划调度下，随着需要处理的管数扩展，Deepseek 耗时飙升至 735s ，Qwen4-35B 会在处理 48 管问题上爆思维链而崩溃。然而在路线 A 下，为 LLM 配备了相应的求解工具，无论是 4 管还是 48 管，Deepseek 耗时始终保持在 <code>12.8s - 39.1s</code> ，Qwen4-35B 即使在 48 管问题上也仅需要 110.8s。</li>
@@ -668,7 +697,7 @@
 </li>
 </ul>
 <h3 id="路线对比（纯-LLM-vs-路线-B-Python-沙箱-vs-路线-A-领域求解器）"><a href="#路线对比（纯-LLM-vs-路线-B-Python-沙箱-vs-路线-A-领域求解器）" class="headerlink" title="路线对比（纯 LLM vs 路线 B Python 沙箱 vs 路线 A 领域求解器）"></a>路线对比（纯 LLM vs 路线 B Python 沙箱 vs 路线 A 领域求解器）</h3><p>这部分我们在 C3、C5_H、C6_L3、C6_L4 4 道代表题上对比三种路线</p>
-<p><img src="/../img/doc/agent-lab-solver-routes.webp" srcset="/img/loading.gif" lazyload alt="三范式对照：纯 LLM vs 路线 B vs 路线 A"></p>
+<p><img width="3100" height="980" style="height:auto;aspect-ratio:3100/980" decoding="async" src="/../img/doc/agent-lab-solver-routes.webp" srcset="/img/loading.gif" lazyload alt="三范式对照：纯 LLM vs 路线 B vs 路线 A"></p>
 <table>
 <thead>
 <tr>
@@ -778,7 +807,7 @@
 <li><strong>路线 B（通用代码沙箱）</strong> 极具泛化价值，Deepseek 和 Qwen4-35B 都能在 24-48 管题目上自主写出无冲突的排程脚本并 100% 通过，但它确实非常依赖模型自身代码能力，并且手写启发式难以媲美专业 CP-SAT。</li>
 <li><strong>路线 A（领域结构化 CP-SAT 求解器）</strong> 应该是工业生产落地的帕累托最优解，同时在通过率、耗时、Token 成本和排产效率四个方面全面更优。</li>
 </ul>
-<h3 id="消融实验：系统提示词与工具卸载路由分析"><a href="#消融实验：系统提示词与工具卸载路由分析" class="headerlink" title="消融实验：系统提示词与工具卸载路由分析"></a>消融实验：系统提示词与工具卸载路由分析</h3><p><img src="/../img/doc/agent-lab-solver-ablation.webp" srcset="/img/loading.gif" lazyload alt="提示词消融与工具卸载路由条件通过率"></p>
+<h3 id="消融实验：系统提示词与工具卸载路由分析"><a href="#消融实验：系统提示词与工具卸载路由分析" class="headerlink" title="消融实验：系统提示词与工具卸载路由分析"></a>消融实验：系统提示词与工具卸载路由分析</h3><p><img width="2960" height="1040" style="height:auto;aspect-ratio:2960/1040" decoding="async" src="/../img/doc/agent-lab-solver-ablation.webp" srcset="/img/loading.gif" lazyload alt="提示词消融与工具卸载路由条件通过率"></p>
 <p>在 <code>C2</code>（1 管基础）、<code>C4_L3</code>（16 管动态插单）、<code>C5_H</code>（单管复合异常）、<code>C6_L4</code>（48 管满载优化）4 题上对比 <strong>中性 2 句引导（<code>neutral</code>）</strong> 与 <strong>原 <code>LAB</code> 一字不改（<code>zero</code>）</strong>：</p>
 <table>
 <thead>
@@ -1221,9 +1250,9 @@
 </script>
 
 
-  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+  
 
-  <script>Fluid.plugins.codeWidget();</script>
+  
 
 
   
@@ -1276,13 +1305,13 @@
 
   <script  src="/js/local-search.js" ></script>
 
-  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+  <script type="text/plain" data-statistics-src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
 
 
 
   
-<script src="/js/custom.js"></script>
+<script defer src="/js/custom.js"></script>
 
 
 

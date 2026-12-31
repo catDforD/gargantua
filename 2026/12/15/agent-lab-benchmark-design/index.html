@@ -13,6 +13,35 @@
   
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+<script>(function prepareBanner({ fallback, variants, height }) {
+  const home = window.__HOME_BANNER__;
+  const medium = matchMedia('(max-width: 1024px)');
+  const square = matchMedia('(max-width: 575px) and (max-aspect-ratio: ' + height + '/100)');
+
+  function select(slot) {
+    const sizes = variants[slot.image];
+    if (!sizes) return slot.image;
+    if (square.matches && sizes.square && slot.position === 'center center') return sizes.square;
+    return medium.matches && sizes.medium || slot.image;
+  }
+
+  const current = () => home ? home.matchSlot(new Date()) : fallback;
+  if (home) home.imageFor = select;
+  const link = document.createElement('link');
+  link.id = 'banner-preload';
+  link.rel = 'preload';
+  link.as = 'image';
+  link.href = select(home ? home.initial : fallback);
+  link.setAttribute('fetchpriority', 'high');
+  document.head.appendChild(link);
+
+  function resize() {
+    const banner = document.getElementById('banner');
+    if (banner) banner.style.backgroundImage = 'url("' + select(current()) + '")';
+  }
+  medium.addEventListener('change', resize);
+  square.addEventListener('change', resize);
+})({"fallback":{"image":"/img/bg/sky.webp","position":"center center"},"variants":{"/img/bg/sky.webp":{"medium":"/img/bg/medium/sky.webp","square":"/img/bg/square/sky.webp"}},"height":"70"});</script>
   <meta http-equiv="x-ua-compatible" content="ie=edge">
   
   <meta name="theme-color" content="#2f4154">
@@ -27,7 +56,7 @@
 <meta property="og:description" content="延续上文关于 Agent 与求解器边界的思考，探讨面向自动化实验场景的评测数据集设计。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-15T17:21:00.000Z">
-<meta property="article:modified_time" content="2026-12-31T07:14:06.285Z">
+<meta property="article:modified_time" content="2026-12-31T07:46:55.588Z">
 <meta property="article:author" content="Gargantua">
 <meta property="article:tag" content="Agent 设计">
 <meta property="article:tag" content="Agent 评测">
@@ -47,7 +76,7 @@
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
 
-  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+  
 
 
 
@@ -94,7 +123,7 @@
   
 <meta name="generator" content="Hexo 8.1.1">  <link rel="alternate" type="application/atom+xml" title="Gargantua&apos;s Blog" href="/atom.xml">
   <link rel="alternate" type="application/rss+xml" title="Gargantua&apos;s Blog (RSS 2.0)" href="/rss.xml">
-</head>
+<noscript><style>#banner{background-image:url("/img/bg/sky.webp")!important}</style></noscript></head>
 
 
 <body>
@@ -420,7 +449,7 @@
   
 
 <div id="banner" class="banner" parallax=true
-     style="background: url('/img/bg/sky.webp') no-repeat center center; background-size: cover;">
+     style="background: #141e28 no-repeat center center; background-size: cover;"><script>document.currentScript.parentElement.style.backgroundImage='url("'+document.getElementById("banner-preload").href+'")';</script>
   <div class="full-bg-img">
     <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
       <div class="banner-text text-center fade-in-up">
@@ -994,7 +1023,7 @@
 
 
   
-    <script  src="/js/img-lazyload.js" ></script>
+    
   
 
 
@@ -1148,11 +1177,7 @@
 
 
   
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
-    Fluid.plugins.fancyBox();
-  });
-</script>
+
 
 
   <script>Fluid.plugins.imageCaption();</script>
@@ -1202,13 +1227,13 @@
 
   <script  src="/js/local-search.js" ></script>
 
-  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+  <script type="text/plain" data-statistics-src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
 
 
 
   
-<script src="/js/custom.js"></script>
+<script defer src="/js/custom.js"></script>
 
 
 

@@ -43,6 +43,10 @@
       clock.hidden = false;
     }
 
+    function imageFor(slot) {
+      return api.imageFor ? api.imageFor(slot) : slot.image;
+    }
+
     function applyMask(slot) {
       if (!mask || !slot) return;
       mask.style.backgroundColor = 'rgba(0, 0, 0, ' + slot.maskAlpha + ')';
@@ -55,7 +59,7 @@
       document.documentElement.setAttribute('data-home-banner-slot', slot.id);
 
       if (banner) {
-        banner.style.backgroundImage = formatCssUrl(slot.image);
+        banner.style.backgroundImage = formatCssUrl(imageFor(slot));
         banner.style.backgroundPosition = slot.position || 'center center';
       }
       applyMask(slot);
@@ -83,7 +87,7 @@
         var finish = function() {
           if (settled || token !== transitionToken) return;
           settled = true;
-          banner.style.backgroundImage = formatCssUrl(slot.image);
+          banner.style.backgroundImage = formatCssUrl(imageFor(slot));
           banner.style.backgroundPosition = slot.position || 'center center';
           xfade.style.transition = 'none';
           xfade.style.opacity = '0';
@@ -94,7 +98,7 @@
 
         xfade.style.transition = 'none';
         xfade.style.opacity = '0';
-        xfade.style.backgroundImage = formatCssUrl(slot.image);
+        xfade.style.backgroundImage = formatCssUrl(imageFor(slot));
         xfade.style.backgroundPosition = slot.position || 'center center';
         void xfade.offsetWidth;
         xfade.style.transition = '';
@@ -112,7 +116,7 @@
         applySlotImmediate(slot);
       };
 
-      preloader.src = slot.image;
+      preloader.src = imageFor(slot);
     }
 
     function syncNow(immediate) {

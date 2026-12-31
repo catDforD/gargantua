@@ -13,6 +13,35 @@
   
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+<script>(function prepareBanner({ fallback, variants, height }) {
+  const home = window.__HOME_BANNER__;
+  const medium = matchMedia('(max-width: 1024px)');
+  const square = matchMedia('(max-width: 575px) and (max-aspect-ratio: ' + height + '/100)');
+
+  function select(slot) {
+    const sizes = variants[slot.image];
+    if (!sizes) return slot.image;
+    if (square.matches && sizes.square && slot.position === 'center center') return sizes.square;
+    return medium.matches && sizes.medium || slot.image;
+  }
+
+  const current = () => home ? home.matchSlot(new Date()) : fallback;
+  if (home) home.imageFor = select;
+  const link = document.createElement('link');
+  link.id = 'banner-preload';
+  link.rel = 'preload';
+  link.as = 'image';
+  link.href = select(home ? home.initial : fallback);
+  link.setAttribute('fetchpriority', 'high');
+  document.head.appendChild(link);
+
+  function resize() {
+    const banner = document.getElementById('banner');
+    if (banner) banner.style.backgroundImage = 'url("' + select(current()) + '")';
+  }
+  medium.addEventListener('change', resize);
+  square.addEventListener('change', resize);
+})({"fallback":{"image":"/img/bg/gugugaga.webp","position":"center center"},"variants":{"/img/bg/gugugaga.webp":{"medium":"/img/bg/medium/gugugaga.webp","square":"/img/bg/square/gugugaga.webp"}},"height":"45"});</script>
   <meta http-equiv="x-ua-compatible" content="ie=edge">
   
   <meta name="theme-color" content="#2f4154">
@@ -26,8 +55,8 @@
 <meta property="og:site_name" content="Gargantua&#39;Blog">
 <meta property="og:description" content="LeetCode 5总题数5简单0中等0困难6总提交  全部标签数组 5双指针 3排序 2模拟 1  ⌕     27   ✓ 移除元素 简单  数组双指针 快慢指针，慢指针指向下一个待写入的位置，等于 val 的元素直接跳过。   2026-10-09 提交 2 次    88   ✓ 合并两个有序数组 简单  数组双指针排序 从后往前放，三个指针倒着走，避免覆盖 nums1 里还没处理的元素">
 <meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2026-12-31T07:14:06.491Z">
-<meta property="article:modified_time" content="2026-12-31T07:14:06.491Z">
+<meta property="article:published_time" content="2026-12-31T07:46:55.806Z">
+<meta property="article:modified_time" content="2026-12-31T07:46:55.806Z">
 <meta property="article:author" content="Gargantua">
 <meta name="twitter:card" content="summary_large_image">
   
@@ -56,9 +85,9 @@
 <link  rel="stylesheet" href="/css/main.css" />
 
 
-  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
   
-    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+    
   
 
 
@@ -87,7 +116,7 @@
 <meta name="generator" content="Hexo 8.1.1"><link rel="stylesheet" href="/css/leetcode.css">
   <link rel="alternate" type="application/atom+xml" title="Gargantua&apos;s Blog" href="/atom.xml">
   <link rel="alternate" type="application/rss+xml" title="Gargantua&apos;s Blog (RSS 2.0)" href="/rss.xml">
-</head>
+<noscript><style>#banner{background-image:url("/img/bg/gugugaga.webp")!important}</style></noscript></head>
 
 
 <body>
@@ -413,7 +442,7 @@
   
 
 <div id="banner" class="banner" parallax=true
-     style="background: url('/img/bg/gugugaga.webp') no-repeat center center; background-size: cover;">
+     style="background: #141e28 no-repeat center center; background-size: cover;"><script>document.currentScript.parentElement.style.backgroundImage='url("'+document.getElementById("banner-preload").href+'")';</script>
   <div class="full-bg-img">
     <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.35)">
       <div class="banner-text text-center fade-in-up">
@@ -682,7 +711,7 @@
 
 
   
-    <script  src="/js/img-lazyload.js" ></script>
+    
   
 
 
@@ -690,13 +719,13 @@
 
   <script  src="/js/local-search.js" ></script>
 
-  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+  <script type="text/plain" data-statistics-src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
 
 
 
   
-<script src="/js/custom.js"></script>
+<script defer src="/js/custom.js"></script>
 
 
 
@@ -710,6 +739,6 @@
   <noscript>
     <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
   </noscript>
-<script src="/js/leetcode.js"></script>
+<script defer src="/js/leetcode.js"></script>
 </body>
 </html>
